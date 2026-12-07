@@ -1,0 +1,50 @@
+{
+  "train": {
+    "summarize": {
+      "examples": 5756,
+      "input_words_median": 322.5,
+      "input_words_max": 3748,
+      "target_words_median": 19.0,
+      "target_words_max": 95
+    },
+    "answer": {
+      "examples": 1615,
+      "input_words_median": 7,
+      "input_words_max": 25,
+      "target_words_median": 89,
+      "target_words_max": 1720
+    }
+  },
+  "validation": {
+    "summarize": {
+      "examples": 719,
+      "input_words_median": 296,
+      "input_words_max": 802,
+      "target_words_median": 19,
+      "target_words_max": 39
+    },
+    "answer": {
+      "examples": 197,
+      "input_words_median": 7,
+      "input_words_max": 21,
+      "target_words_median": 91,
+      "target_words_max": 1257
+    }
+  },
+  "test": {
+    "summarize": {
+      "examples": 718,
+      "input_words_median": 286.0,
+      "input_words_max": 782,
+      "target_words_median": 18.0,
+      "target_words_max": 36
+    },
+    "answer": {
+      "examples": 206,
+      "input_words_median": 7.5,
+      "input_words_max": 13,
+      "target_words_median": 101.0,
+      "target_words_max": 1009
+    }
+  }
+}
