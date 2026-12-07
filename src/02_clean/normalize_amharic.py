@@ -1,13 +1,14 @@
 import json, re, os, unicodedata, hashlib
 
 # ---------------- settings ----------------
-INPUT_FILES = ["raw_moh.jsonl", "raw_private.jsonl"]   # raw files (jsonl with "url" and "text")
-OUT_JSONL = "clean_amharic.jsonl"                      # cleaned documents
-OUT_SENT = "clean_sentences.txt"                       # one Amharic sentence per line
-MIN_LINE_RATIO = 0.7      # a line must be at least 70% Amharic letters, otherwise it is dropped
-MIN_DOC_WORDS = 20        # a document needs at least 20 Amharic words after cleaning
-STRIP_LATIN_WORDS = False # True = also delete English words inside Amharic lines
-# ------------------------------------------
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+INPUT_FILES = [os.path.join(ROOT, "data", "raw", "raw_moh.jsonl"),
+               os.path.join(ROOT, "data", "raw", "raw_private.jsonl")]
+OUT_JSONL = os.path.join(ROOT, "data", "clean", "clean_amharic.jsonl")
+OUT_SENT  = os.path.join(ROOT, "data", "clean", "clean_sentences.txt")
+MIN_LINE_RATIO = 0.7
+MIN_DOC_WORDS = 20
+STRIP_LATIN_WORDS = False
 
 # Homophone letters -> one standard letter (all 7 vowel orders, built from Unicode ranges)
 HOMOPHONE_RANGES = [

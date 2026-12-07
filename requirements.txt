@@ -1,0 +1,38 @@
+# ---- 1. Data collection ----
+requests>=2.31
+beautifulsoup4>=4.12
+trafilatura>=1.8
+datasets>=2.19
+
+# ---- 2. Cleaning / data handling ----
+pandas>=2.0
+openpyxl>=3.1          # read AmharicHQA.xlsx
+pyarrow>=14.0          # parquet (XL-Sum)
+
+# ---- 3. Tokenization ----
+tokenizers>=0.19
+sentencepiece>=0.2
+protobuf>=4.25         # needed by the mT5 tokenizer
+
+# ---- 4. Fine-tuning ----
+torch>=2.2
+transformers>=4.41
+accelerate>=0.30
+peft>=0.11             # LoRA (optional)
+bitsandbytes>=0.43     # 8-bit / QLoRA, Linux + GPU only (optional)
+
+# ---- 5. Evaluation ----
+evaluate>=0.4
+rouge-score>=0.1.2
+nltk>=3.8
+matplotlib>=3.8        # length histograms, result plots
+
+# ---- 6. Quantization / export ----
+ctranslate2>=4.2       # int8 fallback if GGUF cannot convert mT5
+huggingface_hub>=0.23
+# For GGUF: build llama.cpp separately (https://github.com/ggerganov/llama.cpp)
+
+# ---- 7. Deployment ----
+gradio>=4.30
+fastapi>=0.110         # optional backend
+uvicorn>=0.29          # optional backend
