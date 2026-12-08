@@ -1,2 +1,3 @@
 tokenizer,vocab,tokens,words,tokens_per_word,unk_rate
 custom BPE (16k),16000,422315,271875,1.553,2e-05
+mT5-base,250100,912351,271875,3.356,1e-05
