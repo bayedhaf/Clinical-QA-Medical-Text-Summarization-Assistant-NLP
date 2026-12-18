@@ -6,11 +6,10 @@ answering. The repository currently focuses on collecting source material,
 normalizing Amharic text, preparing reproducible dataset splits, and comparing a
 custom byte-pair encoding (BPE) tokenizer with the mT5 tokenizer.
 
-> **Project status:** The repository contains data preparation and tokenizer
-> experiments, plus an experimental Kaggle Notebook for full mT5-base
-> fine-tuning. The notebook is a research baseline, not a clinically validated
-> system. A general inference application, formal task-quality evaluation,
-> quantization, and deployment are not implemented.
+> **Project status:** The repository currently contains data collection,
+> preprocessing, and tokenizer experiments. Directories for training,
+> evaluation, export, and an application are scaffolded, but are empty. No
+> trained model or clinical system is included.
 
 ## Project goals
 
@@ -19,8 +18,8 @@ custom byte-pair encoding (BPE) tokenizer with the mT5 tokenizer.
   text.
 - Create train, validation, and test datasets for summarization and question
   answering.
-- Combine both tasks into a multitask JSONL format for the experimental
-  sequence-to-sequence fine-tuning notebook.
+- Combine both tasks into a multitask JSONL format for a future
+  sequence-to-sequence training workflow.
 - Compare the token counts of a project-trained Amharic BPE tokenizer and the
   pretrained mT5 tokenizer.
 
@@ -36,14 +35,6 @@ validated medical advice or replace a qualified health professional.
 | Dataset preparation | Cleaned article-summary and question-answer datasets with train, validation, and test splits |
 | Multitask data | JSONL records with `summarize:` and `answer:` task prefixes |
 | Tokenization | A custom 16,000-token BPE tokenizer and a comparison script for custom BPE versus mT5 |
-| Kaggle training | An experimental full fine-tuning notebook for mT5-base using the prepared multitask JSONL files |
-
-The notebook reports validation and test loss and displays a few generated
-examples; it does not implement a formal Amharic ROUGE evaluation. The repository
-does not include a standalone training script, general inference application,
-model export, or deployment workflow. Although `requirements.txt` lists some
-packages intended for possible future stages, their presence does not mean those
-stages are available.
 
 ## Repository layout
 
@@ -53,14 +44,19 @@ stages are available.
 │   ├── raw/                    # Source datasets and collected text
 │   ├── clean/                  # Normalized datasets and task splits
 │   └── stats/                  # Dataset length and example-count statistics
-├── notebooks/
-│   └── kaggle_mt5_training.ipynb # Experimental Kaggle training workflow
+├── docs/                       # Documentation scaffold
+├── models/
+│   └── mt5-amharic-medical/    # Model-artifact scaffold; no weights included
 ├── results/
 │   └── tokenizer_comparison.csv
 ├── src/
 │   ├── 01_collect/             # Source and dataset collection scripts
 │   ├── 02_clean/               # Normalization and dataset preparation
-│   └── 03_tokenizer/           # BPE training and tokenizer comparison
+│   ├── 03_tokenizer/           # BPE training and tokenizer comparison
+│   ├── 04_train/               # Training scaffold
+│   ├── 05_eval/                # Evaluation scaffold
+│   ├── 06_export/              # Export scaffold
+│   └── 07_app/                 # Application scaffold
 ├── tokenizer/
 │   └── amharic_bpe.json        # Saved custom BPE tokenizer
 ├── requirements.txt
@@ -184,42 +180,16 @@ reports 1.553 tokens per word for the custom BPE tokenizer and 3.356 for mT5
 on its sampled text. Tokenization efficiency is not a measure of summarization
 or question-answering quality.
 
-## Fine-tune the baseline in Kaggle
-
-Open the [`kaggle_mt5_training.ipynb` notebook](./notebooks/kaggle_mt5_training.ipynb)
-from branch `Ab` in Kaggle (import the notebook or create a Kaggle Notebook and
-copy its cells). In notebook settings, enable a GPU accelerator and Internet
-access. Internet is needed to clone the repository, install packages, and
-download the mT5 checkpoint. Run the cells from top to bottom. The notebook
-clones branch `Ab` into `/kaggle/working`, verifies GPU availability, and loads
-the checked-in multitask train and validation files.
-
-Before training, inspect the printed input and target truncation rates. The
-starter limits are 1,024 source tokens and 512 target tokens; long articles and
-answers may be truncated. The baseline fully fine-tunes `google/mt5-base` for
-one epoch with a per-device batch size of one, gradient accumulation, mixed
-precision when supported, and gradient checkpointing. These settings are a
-starting point, not a guarantee that every Kaggle GPU has enough memory or time.
-
-The notebook monitors validation loss, shows sample generations for both tasks,
-evaluates the held-out test split only after training, and saves the model and
-tokenizer under `/kaggle/working/amharic-mt5-multitask/`. Use Kaggle's Save
-Version workflow to retain notebook outputs, and download or attach important
-model artifacts before the session ends. Sample generations and loss values
-are not clinical validation; do not use the model to make medical decisions.
-
 ## Current limitations and next steps
 
-- The Kaggle fine-tuning notebook is experimental; there is no standalone
-  training script or general inference application.
-- No formal Amharic ROUGE or other task-quality evaluation pipeline is present.
-- No quantization, export, Gradio application, or hosted demo is present.
+- The `04_train`, `05_eval`, `06_export`, and `07_app` directories are empty
+  scaffolds; training, evaluation, export, and application code are not present.
+- No trained model weights or generated evaluation results are included.
 - Collection scripts use working-directory-relative paths and may require
   path adjustments when run from a different directory.
 - The custom tokenizer training script includes unpartitioned cleaned text as
   well as training splits; design a split-isolated corpus before using it in a
   strict leakage-sensitive experiment.
 
-Potential next steps are to harden the experimental notebook into a reusable
-training pipeline, add task-appropriate Amharic evaluation, and only then
-consider export or deployment.
+The scaffold directories contain only `.gitkeep` files. Add the actual scripts,
+datasets, model artifacts, and results when their source files are available.
