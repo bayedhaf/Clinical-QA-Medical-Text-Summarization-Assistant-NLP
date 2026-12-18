@@ -7,7 +7,7 @@ normalizing Amharic text, preparing reproducible dataset splits, and comparing a
 custom byte-pair encoding (BPE) tokenizer with the mT5 tokenizer.
 
 > **Project status:** The repository contains data preparation and tokenizer
-> experiments, plus an experimental Google Colab notebook for full mT5-base
+> experiments, plus an experimental Kaggle Notebook for full mT5-base
 > fine-tuning. The notebook is a research baseline, not a clinically validated
 > system. A general inference application, formal task-quality evaluation,
 > quantization, and deployment are not implemented.
@@ -36,7 +36,7 @@ validated medical advice or replace a qualified health professional.
 | Dataset preparation | Cleaned article-summary and question-answer datasets with train, validation, and test splits |
 | Multitask data | JSONL records with `summarize:` and `answer:` task prefixes |
 | Tokenization | A custom 16,000-token BPE tokenizer and a comparison script for custom BPE versus mT5 |
-| Colab training | An experimental full fine-tuning notebook for mT5-base using the prepared multitask JSONL files |
+| Kaggle training | An experimental full fine-tuning notebook for mT5-base using the prepared multitask JSONL files |
 
 The notebook reports validation and test loss and displays a few generated
 examples; it does not implement a formal Amharic ROUGE evaluation. The repository
@@ -54,7 +54,7 @@ stages are available.
 │   ├── clean/                  # Normalized datasets and task splits
 │   └── stats/                  # Dataset length and example-count statistics
 ├── notebooks/
-│   └── colab_mt5_training.ipynb # Experimental Google Colab training workflow
+│   └── kaggle_mt5_training.ipynb # Experimental Kaggle training workflow
 ├── results/
 │   └── tokenizer_comparison.csv
 ├── src/
@@ -184,28 +184,33 @@ reports 1.553 tokens per word for the custom BPE tokenizer and 3.356 for mT5
 on its sampled text. Tokenization efficiency is not a measure of summarization
 or question-answering quality.
 
-## Fine-tune the baseline in Google Colab
+## Fine-tune the baseline in Kaggle
 
-Open the [mT5-base Colab notebook](https://colab.research.google.com/github/bayedhaf/Clinical-QA-Medical-Text-Summarization-Assistant-NLP/blob/Ab/notebooks/colab_mt5_training.ipynb)
-and use **Runtime → Change runtime type → GPU**. Run cells from top to bottom.
-The notebook clones branch `Ab`, installs its required packages, verifies GPU
-availability, and loads the checked-in multitask train and validation files.
+Open the [`kaggle_mt5_training.ipynb` notebook](./notebooks/kaggle_mt5_training.ipynb)
+from branch `Ab` in Kaggle (import the notebook or create a Kaggle Notebook and
+copy its cells). In notebook settings, enable a GPU accelerator and Internet
+access. Internet is needed to clone the repository, install packages, and
+download the mT5 checkpoint. Run the cells from top to bottom. The notebook
+clones branch `Ab` into `/kaggle/working`, verifies GPU availability, and loads
+the checked-in multitask train and validation files.
 
 Before training, inspect the printed input and target truncation rates. The
 starter limits are 1,024 source tokens and 512 target tokens; long articles and
 answers may be truncated. The baseline fully fine-tunes `google/mt5-base` for
 one epoch with a per-device batch size of one, gradient accumulation, mixed
 precision when supported, and gradient checkpointing. These settings are a
-starting point, not a guarantee that every Colab GPU has enough memory or time.
+starting point, not a guarantee that every Kaggle GPU has enough memory or time.
 
 The notebook monitors validation loss, shows sample generations for both tasks,
 evaluates the held-out test split only after training, and saves the model and
-tokenizer under Google Drive. Sample generations and loss values are not
-clinical validation; do not use the model to make medical decisions.
+tokenizer under `/kaggle/working/amharic-mt5-multitask/`. Use Kaggle's Save
+Version workflow to retain notebook outputs, and download or attach important
+model artifacts before the session ends. Sample generations and loss values
+are not clinical validation; do not use the model to make medical decisions.
 
 ## Current limitations and next steps
 
-- The Colab fine-tuning notebook is experimental; there is no standalone
+- The Kaggle fine-tuning notebook is experimental; there is no standalone
   training script or general inference application.
 - No formal Amharic ROUGE or other task-quality evaluation pipeline is present.
 - No quantization, export, Gradio application, or hosted demo is present.
