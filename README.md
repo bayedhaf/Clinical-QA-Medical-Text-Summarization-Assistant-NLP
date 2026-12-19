@@ -2,14 +2,15 @@
 
 An academic natural language processing project for preparing Amharic medical and
 health-related text for two language tasks: article summarization and question
-answering. The repository currently focuses on collecting source material,
-normalizing Amharic text, preparing reproducible dataset splits, and comparing a
-custom byte-pair encoding (BPE) tokenizer with the mT5 tokenizer.
+answering. The repository includes data collection and preparation, tokenizer
+experiments, and scripts and result snapshots for ROUGE scoring and manual error
+analysis.
 
 > **Project status:** The repository currently contains data collection,
-> preprocessing, and tokenizer experiments. Directories for training,
-> evaluation, export, and an application are scaffolded, but are empty. No
-> trained model or clinical system is included.
+> preprocessing, tokenizer experiments, and evaluation scripts. Training,
+> export, and application directories are scaffolded but do not contain
+> implementations. No trained model weights or clinically validated system are
+> included.
 
 ## Project goals
 
@@ -35,6 +36,7 @@ validated medical advice or replace a qualified health professional.
 | Dataset preparation | Cleaned article-summary and question-answer datasets with train, validation, and test splits |
 | Multitask data | JSONL records with `summarize:` and `answer:` task prefixes |
 | Tokenization | A custom 16,000-token BPE tokenizer and a comparison script for custom BPE versus mT5 |
+| Evaluation | Test-set generation, Amharic-aware ROUGE-1/2/L scoring, and a sample for manual error labeling |
 
 ## Repository layout
 
@@ -48,13 +50,16 @@ validated medical advice or replace a qualified health professional.
 ├── models/
 │   └── mt5-amharic-medical/    # Model-artifact scaffold; no weights included
 ├── results/
+│   ├── error_analysis_sample.csv
+│   ├── predictions_test.jsonl
+│   ├── rouge_scores.csv
 │   └── tokenizer_comparison.csv
 ├── src/
 │   ├── 01_collect/             # Source and dataset collection scripts
 │   ├── 02_clean/               # Normalization and dataset preparation
 │   ├── 03_tokenizer/           # BPE training and tokenizer comparison
 │   ├── 04_train/               # Training scaffold
-│   ├── 05_eval/                # Evaluation scaffold
+│   ├── 05_eval/                # ROUGE scoring and error analysis
 │   ├── 06_export/              # Export scaffold
 │   └── 07_app/                 # Application scaffold
 ├── tokenizer/
@@ -78,6 +83,8 @@ validated medical advice or replace a qualified health professional.
 | `src/02_clean/build_multitask.py` | Combines summary and QA splits into task-prefixed multitask JSONL files and writes statistics. |
 | `src/03_tokenizer/train_bpe.py` | Trains and saves a 16,000-token BPE tokenizer. |
 | `src/03_tokenizer/compare_tokenizers.py` | Compares custom BPE and mT5 tokenization on validation text and writes a CSV snapshot. |
+| `src/05_eval/rouge_eval.py` | Generates test-set predictions and calculates ROUGE-1/2/L using an Amharic-aware tokenizer. |
+| `src/05_eval/error_analysis.py` | Summarizes prediction patterns and writes a sample for manual quality labels. |
 
 Some collection scripts read and write files relative to the current working
 directory, rather than locating the repository root. Check their expected input
@@ -180,16 +187,40 @@ reports 1.553 tokens per word for the custom BPE tokenizer and 3.356 for mT5
 on its sampled text. Tokenization efficiency is not a measure of summarization
 or question-answering quality.
 
+## Evaluate a trained model
+
+The supplied `results/rouge_scores.csv` and `results/predictions_test.jsonl` are
+snapshots from an evaluation run. The model checkpoint used for that run is not
+included, so reproducing the scores requires a trained model directory
+containing its weights and tokenizer. The evaluation script defaults to
+`models/mt5-amharic-medical/`; pass `--model_dir` if the checkpoint is elsewhere.
+Run it from the repository root, for example:
+
+```bash
+python src/05_eval/rouge_eval.py --root . --model_dir models/mt5-amharic-medical --limit 20
+```
+
+Remove `--limit 20` to score the full test split. The script writes updated
+scores and predictions under `results/`. The supplied
+`results/error_analysis_sample.csv` contains 15 examples from each task with
+blank `label` and `note` columns for human review. Generate a fresh sample with:
+
+```bash
+python src/05_eval/error_analysis.py --root . --n 15
+```
+
 ## Current limitations and next steps
 
-- The `04_train`, `05_eval`, `06_export`, and `07_app` directories are empty
-  scaffolds; training, evaluation, export, and application code are not present.
-- No trained model weights or generated evaluation results are included.
+- The `04_train`, `06_export`, and `07_app` directories are empty scaffolds;
+  training, export, and application code are not present.
+- Model weights are not included. Evaluation results are supplied snapshots and
+  cannot be reproduced without the checkpoint used to generate them.
 - Collection scripts use working-directory-relative paths and may require
   path adjustments when run from a different directory.
 - The custom tokenizer training script includes unpartitioned cleaned text as
   well as training splits; design a split-isolated corpus before using it in a
   strict leakage-sensitive experiment.
 
-The scaffold directories contain only `.gitkeep` files. Add the actual scripts,
-datasets, model artifacts, and results when their source files are available.
+The `docs`, `models/mt5-amharic-medical`, `04_train`, `06_export`, and `07_app`
+directories contain only `.gitkeep` files. Add the actual documentation,
+training and deployment scripts, and model artifacts when available.
