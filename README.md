@@ -6,10 +6,11 @@ answering. The repository currently focuses on collecting source material,
 normalizing Amharic text, preparing reproducible dataset splits, and comparing a
 custom byte-pair encoding (BPE) tokenizer with the mT5 tokenizer.
 
-> **Project status:** This repository contains data preparation and tokenizer
-> experiments. It does not currently contain model fine-tuning, inference,
-> evaluation, quantization, or deployment code. Those items are future work, not
-> available features.
+> **Project status:** The repository contains data preparation and tokenizer
+> experiments, plus an experimental Google Colab notebook for full mT5-base
+> fine-tuning. The notebook is a research baseline, not a clinically validated
+> system. A general inference application, formal task-quality evaluation,
+> quantization, and deployment are not implemented.
 
 ## Project goals
 
@@ -18,8 +19,8 @@ custom byte-pair encoding (BPE) tokenizer with the mT5 tokenizer.
   text.
 - Create train, validation, and test datasets for summarization and question
   answering.
-- Combine both tasks into a multitask JSONL format suitable for a future
-  sequence-to-sequence training workflow.
+- Combine both tasks into a multitask JSONL format for the experimental
+  sequence-to-sequence fine-tuning notebook.
 - Compare the token counts of a project-trained Amharic BPE tokenizer and the
   pretrained mT5 tokenizer.
 
@@ -35,11 +36,14 @@ validated medical advice or replace a qualified health professional.
 | Dataset preparation | Cleaned article-summary and question-answer datasets with train, validation, and test splits |
 | Multitask data | JSONL records with `summarize:` and `answer:` task prefixes |
 | Tokenization | A custom 16,000-token BPE tokenizer and a comparison script for custom BPE versus mT5 |
+| Colab training | An experimental full fine-tuning notebook for mT5-base using the prepared multitask JSONL files |
 
-Model training, ROUGE evaluation, model export, and a user-facing application are
-not implemented in the current source tree. Although `requirements.txt` lists
-some packages intended for possible future stages, their presence does not mean
-those stages are available.
+The notebook reports validation and test loss and displays a few generated
+examples; it does not implement a formal Amharic ROUGE evaluation. The repository
+does not include a standalone training script, general inference application,
+model export, or deployment workflow. Although `requirements.txt` lists some
+packages intended for possible future stages, their presence does not mean those
+stages are available.
 
 ## Repository layout
 
@@ -49,6 +53,8 @@ those stages are available.
 │   ├── raw/                    # Source datasets and collected text
 │   ├── clean/                  # Normalized datasets and task splits
 │   └── stats/                  # Dataset length and example-count statistics
+├── notebooks/
+│   └── colab_mt5_training.ipynb # Experimental Google Colab training workflow
 ├── results/
 │   └── tokenizer_comparison.csv
 ├── src/
@@ -178,10 +184,30 @@ reports 1.553 tokens per word for the custom BPE tokenizer and 3.356 for mT5
 on its sampled text. Tokenization efficiency is not a measure of summarization
 or question-answering quality.
 
+## Fine-tune the baseline in Google Colab
+
+Open the [mT5-base Colab notebook](https://colab.research.google.com/github/bayedhaf/Clinical-QA-Medical-Text-Summarization-Assistant-NLP/blob/Ab/notebooks/colab_mt5_training.ipynb)
+and use **Runtime → Change runtime type → GPU**. Run cells from top to bottom.
+The notebook clones branch `Ab`, installs its required packages, verifies GPU
+availability, and loads the checked-in multitask train and validation files.
+
+Before training, inspect the printed input and target truncation rates. The
+starter limits are 1,024 source tokens and 512 target tokens; long articles and
+answers may be truncated. The baseline fully fine-tunes `google/mt5-base` for
+one epoch with a per-device batch size of one, gradient accumulation, mixed
+precision when supported, and gradient checkpointing. These settings are a
+starting point, not a guarantee that every Colab GPU has enough memory or time.
+
+The notebook monitors validation loss, shows sample generations for both tasks,
+evaluates the held-out test split only after training, and saves the model and
+tokenizer under Google Drive. Sample generations and loss values are not
+clinical validation; do not use the model to make medical decisions.
+
 ## Current limitations and next steps
 
-- No model fine-tuning or inference scripts are present.
-- No ROUGE or other task-quality evaluation pipeline is present.
+- The Colab fine-tuning notebook is experimental; there is no standalone
+  training script or general inference application.
+- No formal Amharic ROUGE or other task-quality evaluation pipeline is present.
 - No quantization, export, Gradio application, or hosted demo is present.
 - Collection scripts use working-directory-relative paths and may require
   path adjustments when run from a different directory.
@@ -189,5 +215,6 @@ or question-answering quality.
   well as training splits; design a split-isolated corpus before using it in a
   strict leakage-sensitive experiment.
 
-Potential next steps are to implement and test the model-training pipeline,
-evaluate it on held-out data, and only then consider export or deployment.
+Potential next steps are to harden the experimental notebook into a reusable
+training pipeline, add task-appropriate Amharic evaluation, and only then
+consider export or deployment.
