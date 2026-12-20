@@ -16,7 +16,7 @@
 
 > **Disclaimer.** This system is an academic NLP prototype. Generated text can be fluent but factually wrong. It does not provide validated medical advice and must not replace a qualified health professional.
 
-This document is written from the **full repository on `main`**: data files, cleaning/training/evaluation scripts, model config, training log, and result snapshots. It is intended for course review, oral defense, and collaborators who need every design choice explained.
+
 
 ---
 
