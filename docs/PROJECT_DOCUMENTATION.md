@@ -5,7 +5,7 @@
 | Field | Detail |
 |---|---|
 | Project | Clinical QA & Medical Text Summarization Assistant (NLP) |
-| Language focus | Amharic (Ethiopic / Geʽez script) |
+| Language focus | Amharic  |
 | Primary tasks | Abstractive summarization · generative medical question answering |
 | Modeling approach | Fine-tuned **pretrained** sequence-to-sequence Transformer (not trained from scratch) |
 | Base model | `google/mt5-base` (Multilingual Text-to-Text Transfer Transformer) |
